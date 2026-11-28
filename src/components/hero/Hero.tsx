@@ -25,8 +25,8 @@ export function Hero({ piece }: { piece: Piece }) {
   const section = useRef<HTMLElement>(null);
   const reveal = useRef<HTMLAnchorElement>(null);
 
-  // The 3D scene loads on the visitor's first interaction or 1.2 s after mount, so it never competes with the first paint.
-  // Until then (and for good with reduced motion, low power or no WebGL) the drawn ball stands in.
+  // The 3D scene starts loading straight away; a soft skeleton holds its place until the first frame.
+  // With reduced motion, low power or no WebGL the drawn ball is used instead.
   const [capable, setCapable] = useState(true);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,12 +34,7 @@ export function Hero({ piece }: { piece: Piece }) {
     const lowPower = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2 || nav.connection?.saveData;
     const webgl = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
     if (reduce || lowPower || !webgl) { setCapable(false); return; }
-    const events = ["pointerdown", "pointermove", "wheel", "touchstart", "keydown", "scroll"] as const;
-    const start = () => { events.forEach((e) => removeEventListener(e, start)); setLive(true); };
-    events.forEach((e) => addEventListener(e, start, { passive: true, once: true }));
-    // Phones rarely fire an interaction before scrolling, so also start shortly after the page settles.
-    const idle = window.setTimeout(start, 1200);
-    return () => { clearTimeout(idle); events.forEach((e) => removeEventListener(e, start)); };
+    setLive(true);
   }, []);
 
   useEffect(() => {
@@ -88,12 +83,11 @@ export function Hero({ piece }: { piece: Piece }) {
   return (
     <section ref={section} className="relative h-[260svh] motion-reduce:h-[calc(100svh-var(--header-h))]">
       <div className="sticky top-[var(--header-h)] h-[calc(100svh-var(--header-h))] overflow-hidden">
-        {live ? (
-          <div className="absolute inset-0"><YarnScene colour={colour} onLayout={onLayout} /></div>
-        ) : (
-          // Same place and size as the 3D ball (see useStageLayout in YarnScene).
-          <div aria-hidden="true" className="absolute left-1/2 top-[65%] aspect-square w-[min(69svh,90vw)] -translate-x-1/2 -translate-y-1/2 landscape:left-[70%] landscape:top-[44%]">
-            <YarnPoster colour={colour} />
+        {live && <div className="absolute inset-0"><YarnScene colour={colour} onLayout={onLayout} /></div>}
+        {!layout && (
+          // Skeleton in the same place and size as the 3D ball (see useStageLayout in YarnScene).
+          <div aria-hidden="true" className="absolute left-1/2 top-[65%] flex aspect-square w-[min(69svh,90vw)] -translate-x-1/2 -translate-y-1/2 items-center justify-center landscape:left-[70%] landscape:top-[44%]">
+            <div className="h-3/4 w-3/4 animate-pulse rounded-full bg-surface" />
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-10 pt-6 md:justify-center md:px-8 md:pb-8">
