@@ -20,9 +20,9 @@ export type HeroLayout = { cx: number; cy: number; r: number }; // CSS pixels wi
 function useStageLayout() {
   const { viewport, size } = useThree();
   const wide = size.width >= size.height;
-  const ball = new THREE.Vector3(wide ? viewport.width * 0.2 : 0, wide ? 0.2 : -viewport.height * 0.12, 0);
+  const ball = new THREE.Vector3(wide ? viewport.width * 0.2 : 0, wide ? 0.2 : -viewport.height * 0.15, 0);
   const ringR = Math.min(1.2, viewport.width * 0.32, viewport.height * 0.26);
-  const ballR = wide ? Math.min(1.2, viewport.width * 0.2, viewport.height * 0.3) : Math.min(0.95, viewport.width * 0.26);
+  const ballR = wide ? Math.min(1.2, viewport.width * 0.2, viewport.height * 0.3) : Math.min(1.15, viewport.width * 0.34);
   return { ball, ringR, ballR, viewport, size };
 }
 
@@ -220,7 +220,7 @@ function Strand({ colour }: { colour: string }) {
 
 function LooseBeads() {
   const { ball, ballR, viewport, size } = useStageLayout();
-  const floorY = Math.max(ball.y - ballR - 0.45, -viewport.height / 2 + (size.width >= size.height ? 0.25 : 1.0));
+  const floorY = Math.max(ball.y - ballR - 0.45, -viewport.height / 2 + (size.width >= size.height ? 0.25 : 0.35));
   const halfW = viewport.width / 2 - 0.15;
   const beads = useMemo(() => Array.from({ length: 14 }, (_, i) => ({
     colour: beadColours[i % beadColours.length],
