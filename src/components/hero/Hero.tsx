@@ -25,7 +25,7 @@ export function Hero({ piece }: { piece: Piece }) {
   const section = useRef<HTMLElement>(null);
   const reveal = useRef<HTMLAnchorElement>(null);
 
-  // The 3D scene loads on the visitor's first interaction, so it never competes with the first paint.
+  // The 3D scene loads on the visitor's first interaction or 1.2 s after mount, so it never competes with the first paint.
   // Until then (and for good with reduced motion, low power or no WebGL) the drawn ball stands in.
   const [capable, setCapable] = useState(true);
   useEffect(() => {
@@ -37,7 +37,9 @@ export function Hero({ piece }: { piece: Piece }) {
     const events = ["pointerdown", "pointermove", "wheel", "touchstart", "keydown", "scroll"] as const;
     const start = () => { events.forEach((e) => removeEventListener(e, start)); setLive(true); };
     events.forEach((e) => addEventListener(e, start, { passive: true, once: true }));
-    return () => events.forEach((e) => removeEventListener(e, start));
+    // Phones rarely fire an interaction before scrolling, so also start shortly after the page settles.
+    const idle = window.setTimeout(start, 1200);
+    return () => { clearTimeout(idle); events.forEach((e) => removeEventListener(e, start)); };
   }, []);
 
   useEffect(() => {
@@ -90,7 +92,7 @@ export function Hero({ piece }: { piece: Piece }) {
           <div className="absolute inset-0"><YarnScene colour={colour} onLayout={onLayout} /></div>
         ) : (
           // Same place and size as the 3D ball (see useStageLayout in YarnScene).
-          <div aria-hidden="true" className="absolute left-1/2 top-[62%] aspect-square w-[min(69svh,69vw)] -translate-x-1/2 -translate-y-1/2 landscape:left-[70%] landscape:top-[44%]">
+          <div aria-hidden="true" className="absolute left-1/2 top-[65%] aspect-square w-[min(69svh,90vw)] -translate-x-1/2 -translate-y-1/2 landscape:left-[70%] landscape:top-[44%]">
             <YarnPoster colour={colour} />
           </div>
         )}
